@@ -4,6 +4,7 @@ venv/
 __pycache__/
 .pytest_cache/
 .env
+.env.*
 node_modules/
 allure-results/
 allure-report/
