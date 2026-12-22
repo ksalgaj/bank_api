@@ -1,12 +1,20 @@
+from typing import Callable
+
 import pytest
 import allure
 
 from src.main.api.constansts.error_messages import ErrorMessages
+from src.main.api.generators.credit_request_factory import CreditRequestFactory
+from src.main.api.generators.deposit_account_factory import DepositAccountRequestFactory
+from src.main.api.models.create_account_response import CreateAccountResponse
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.credit_repay_request import CreditRepayRequest
 from src.main.api.models.credit_request_request import CreditRequestRequest
+from src.main.api.models.credit_request_response import CreditRequestResponse
+from src.main.api.models.deposit_account_response import DepositAccountResponse
 from src.main.api.steps.user_steps import UserSteps
 from src.main.db.steps.credit_steps import CreditDbSteps
+from src.main.db.steps.transaction_steps import TransactionDbSteps
 
 
 @allure.feature("Погашение кредита")
@@ -50,13 +58,23 @@ class TestCreditRepay:
 
 
     @allure.title("Запрет повторного погашения уже закрытого кредита")
-    def test_credit_double_repay(self, create_credit_user: CreateUserRequest, create_account, deposit_account, create_credit_request_for_account, credit_db_steps: CreditDbSteps, transactions_db_steps):
+    def test_credit_double_repay(
+        self,
+        create_credit_user: CreateUserRequest,
+        create_account: Callable[[CreateUserRequest], CreateAccountResponse],
+        deposit_account: Callable[[CreateUserRequest, int, int | float], DepositAccountResponse],
+        create_credit_request_for_account: Callable[[CreateUserRequest, CreateAccountResponse, float | int], CreditRequestResponse] ,
+        credit_db_steps: CreditDbSteps,
+        transactions_db_steps: TransactionDbSteps
+    ):
         user = create_credit_user
-
         account = create_account(user)
-        deposit_account(user, account.id, amount=9000)
 
-        credit = create_credit_request_for_account(user, account, amount=5000)
+        credit_amount = CreditRequestFactory.repayable_amount()
+        deposit_amount = DepositAccountRequestFactory.generate_credit_repay_amount(credit_amount)
+        deposit_account(user, account.id, amount=deposit_amount)
+
+        credit = create_credit_request_for_account(user, account, amount=credit_amount)
 
         repay_request = CreditRepayRequest(creditId=credit.creditId, accountId=account.id, amount=credit.amount)
 

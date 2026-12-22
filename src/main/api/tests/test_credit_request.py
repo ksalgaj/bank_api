@@ -1,8 +1,11 @@
+from typing import Callable
+
 import pytest
 import allure
 
 from src.main.api.constansts.error_messages import ErrorMessages
 from src.main.api.generators.credit_request_factory import CreditRequestFactory
+from src.main.api.models.create_account_response import CreateAccountResponse
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.steps.user_steps import UserSteps
 from src.main.db.steps.credit_steps import CreditDbSteps
@@ -54,7 +57,7 @@ class TestCreditRequest:
             15001
         ]
     )
-    def test_credit_request_with_invalid_credit_amount(self, create_credit_user: CreateUserRequest, create_account, credit_amount, credit_db_steps: CreditDbSteps):
+    def test_credit_request_with_invalid_credit_amount(self, create_credit_user: CreateUserRequest, create_account: Callable[[CreateUserRequest], CreateAccountResponse], credit_db_steps: CreditDbSteps, credit_amount:int):
         account = create_account(create_credit_user)
 
         credit_request = CreditRequestFactory.build(accountId=account.id, amount=credit_amount)
@@ -66,7 +69,7 @@ class TestCreditRequest:
 
 
     @allure.title("Запрет оформления кредита на второй счёт пользователя")
-    def test_credit_request_for_second_account(self, create_credit_user, create_account, credit_db_steps: CreditDbSteps):
+    def test_credit_request_for_second_account(self, create_credit_user: CreateUserRequest, create_account: Callable[[CreateUserRequest], CreateAccountResponse], credit_db_steps: CreditDbSteps):
         user = create_credit_user
 
         first_account = create_account(user)
@@ -86,13 +89,4 @@ class TestCreditRequest:
         # Должен быть 403: Уже есть активный кредит на этот или другой счет / Нет прав взять кредит
         assert credit_db_steps.get_credit_count(first_account.id) == 1, f"Ожидали 1 кредит на первом счёте, найдено: {credit_db_steps.get_credit_count(first_account.id)}"
         assert credit_db_steps.get_credit_count(second_account.id) == 0, f"Ожидали 0 кредитов на втором счёте, найдено: {credit_db_steps.get_credit_count(second_account.id)}"
-
-
-
-
-
-
-
-
-
 

@@ -12,3 +12,6 @@ class TransferAccountRequestFactory(ModelFactory[TransferAccountRequest]):
     def amount(cls) -> float:
         return float(cls.__random__.randint(500, 10000))
 
+    @classmethod
+    def own_accounts_transfer_amount(cls) -> float:
+        return float(cls.__random__.randint(5000, 8999))

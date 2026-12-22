@@ -117,7 +117,7 @@ def create_account() -> Callable[[CreateUserRequest], CreateAccountResponse]:
 
 @pytest.fixture
 def deposit_account() -> Callable[
-    [CreateUserRequest, int | float, int],
+    [CreateUserRequest, int, int | float],
     DepositAccountResponse
 ]:
     def _deposit_account(user: CreateUserRequest, account_id: int, amount: int | float) -> DepositAccountResponse:

@@ -15,3 +15,7 @@ class CreditRequestFactory(ModelFactory[CreditRequestRequest]):
     @classmethod
     def termMonths(cls) -> int:
         return int(cls.__faker__.month())
+
+    @classmethod
+    def repayable_amount(cls) -> float:
+        return float(cls.__random__.randint(5000, 9000))

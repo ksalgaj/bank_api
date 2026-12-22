@@ -1,8 +1,12 @@
+from typing import Callable
+
 import pytest
 import allure
 
 from src.main.api.constansts.error_messages import ErrorMessages
 from src.main.api.generators.deposit_account_factory import DepositAccountRequestFactory
+from src.main.api.models.create_account_response import CreateAccountResponse
+from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.deposit_account_request import DepositAccountRequest
 from src.main.api.steps.user_steps import UserSteps
 from src.main.db.steps.account_steps import AccountDbSteps
@@ -13,7 +17,7 @@ from src.main.db.steps.account_steps import AccountDbSteps
 class TestDepositAccount:
 
     @allure.title("Успешное пополнение банковского счета")
-    def test_deposit_account(self, create_user, create_account, account_db_steps: AccountDbSteps):
+    def test_deposit_account(self, create_user: Callable[[], CreateUserRequest], create_account: Callable[[CreateUserRequest], CreateAccountResponse], account_db_steps: AccountDbSteps):
         user = create_user()
         account = create_account(user)
 
@@ -34,7 +38,7 @@ class TestDepositAccount:
             9001
         ]
     )
-    def test_deposit_account_invalid(self, amount, create_user, create_account):
+    def test_deposit_account_invalid(self, create_user: Callable[[], CreateUserRequest], create_account: Callable[[CreateUserRequest], CreateAccountResponse], amount: int):
         user = create_user()
         account = create_account(user)
 

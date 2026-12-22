@@ -1,7 +1,10 @@
+from typing import Callable
+
 import pytest
 import allure
 
 from src.main.api.constansts.error_messages import ErrorMessages
+from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.steps.user_steps import UserSteps
 from src.main.db.steps.account_steps import AccountDbSteps
 
@@ -11,7 +14,7 @@ from src.main.db.steps.account_steps import AccountDbSteps
 class TestCreateAccount:
 
     @allure.title("Создание банковского счета с начальным балансом 0")
-    def test_create_account(self, create_user, account_db_steps: AccountDbSteps):
+    def test_create_account(self, create_user: Callable[[], CreateUserRequest], account_db_steps: AccountDbSteps):
         user = create_user()
 
         create_account_response = UserSteps().create_user_account(user.username, user.password)
